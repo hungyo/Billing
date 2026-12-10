@@ -19,7 +19,8 @@ class _CustomersScreenState extends State<CustomersScreen> {
 
   Future<void> _add() async {
     final c = await Navigator.of(context).push<Customer>(
-        MaterialPageRoute(builder: (_) => const CustomerFormScreen()));
+      MaterialPageRoute(builder: (_) => const CustomerFormScreen()),
+    );
     if (c != null && widget.pickMode && mounted) {
       Navigator.of(context).pop(c);
     }
@@ -30,10 +31,12 @@ class _CustomersScreenState extends State<CustomersScreen> {
     final app = context.watch<AppState>();
     final q = _query.trim().toLowerCase();
     final list = app.customers
-        .where((c) =>
-            q.isEmpty ||
-            c.name.toLowerCase().contains(q) ||
-            c.phone.contains(q))
+        .where(
+          (c) =>
+              q.isEmpty ||
+              c.name.toLowerCase().contains(q) ||
+              c.phone.contains(q),
+        )
         .toList();
 
     final body = Column(
@@ -61,20 +64,26 @@ class _CustomersScreenState extends State<CustomersScreen> {
                     final c = list[i];
                     return ListTile(
                       leading: CircleAvatar(
-                          child: Text(c.name.isEmpty
-                              ? '?'
-                              : c.name[0].toUpperCase())),
+                        child: Text(
+                          c.name.isEmpty ? '?' : c.name[0].toUpperCase(),
+                        ),
+                      ),
                       title: Text(c.name),
-                      subtitle: Text([c.phone, c.state]
-                          .where((s) => s.isNotEmpty)
-                          .join('  \u2022  ')),
+                      subtitle: Text(
+                        [
+                          c.phone,
+                          c.state,
+                        ].where((s) => s.isNotEmpty).join('  \u2022  '),
+                      ),
                       onTap: () async {
                         if (widget.pickMode) {
                           Navigator.of(context).pop(c);
                         } else {
-                          await Navigator.of(context).push(MaterialPageRoute(
-                              builder: (_) =>
-                                  CustomerFormScreen(customer: c)));
+                          await Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => CustomerFormScreen(customer: c),
+                            ),
+                          );
                         }
                       },
                     );
@@ -85,6 +94,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
     );
 
     final fab = FloatingActionButton.extended(
+      heroTag: 'customers-add-fab',
       onPressed: _add,
       icon: const Icon(Icons.person_add),
       label: const Text('Add customer'),

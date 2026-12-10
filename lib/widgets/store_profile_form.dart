@@ -12,7 +12,11 @@ class StoreProfileResult {
   final StoreProfile profile;
   final File? newLogo;
   final bool removeLogo;
-  const StoreProfileResult(this.profile, {this.newLogo, this.removeLogo = false});
+  const StoreProfileResult(
+    this.profile, {
+    this.newLogo,
+    this.removeLogo = false,
+  });
 }
 
 /// Collects brand name, logo, GST/PAN, address, invoice and bank settings.
@@ -83,18 +87,42 @@ class _StoreProfileFormState extends State<StoreProfileForm> {
     _ifsc = TextEditingController(text: p?.bankIfsc);
     _upi = TextEditingController(text: p?.upiId);
     _terms = TextEditingController(
-        text: p?.terms ?? const StoreProfile(
-          brandName: '', gstin: '', addressLine: '', city: '', state: '',
-          pincode: '', phone: '',
-        ).terms);
-    _state = (p?.state.isNotEmpty ?? false) ? p!.state : null;
+      text:
+          p?.terms ??
+          const StoreProfile(
+            brandName: '',
+            gstin: '',
+            addressLine: '',
+            city: '',
+            state: '',
+            pincode: '',
+            phone: '',
+          ).terms,
+    );
+    final savedState = p?.state;
+    _state = gstStateNames.contains(savedState) ? savedState : null;
   }
 
   @override
   void dispose() {
     for (final c in [
-      _brand, _owner, _gstin, _pan, _bis, _address, _city, _pincode, _phone,
-      _email, _prefix, _nextNo, _gstRate, _bankName, _bankAcc, _ifsc, _upi,
+      _brand,
+      _owner,
+      _gstin,
+      _pan,
+      _bis,
+      _address,
+      _city,
+      _pincode,
+      _phone,
+      _email,
+      _prefix,
+      _nextNo,
+      _gstRate,
+      _bankName,
+      _bankAcc,
+      _ifsc,
+      _upi,
       _terms,
     ]) {
       c.dispose();
@@ -166,31 +194,34 @@ class _StoreProfileFormState extends State<StoreProfileForm> {
         upiId: _upi.text.trim(),
         terms: _terms.text.trim(),
       );
-      await widget.onSubmit(StoreProfileResult(
-        profile,
-        newLogo: _pickedLogo,
-        removeLogo: _removeLogo,
-      ));
+      await widget.onSubmit(
+        StoreProfileResult(
+          profile,
+          newLogo: _pickedLogo,
+          removeLogo: _removeLogo,
+        ),
+      );
     } finally {
       if (mounted) setState(() => _saving = false);
     }
   }
 
   Widget _section(String title, [String? subtitle]) => Padding(
-        padding: const EdgeInsets.only(top: 24, bottom: 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
-            if (subtitle != null)
-              Text(subtitle,
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall
-                      ?.copyWith(color: Theme.of(context).hintColor)),
-          ],
-        ),
-      );
+    padding: const EdgeInsets.only(top: 24, bottom: 8),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: Theme.of(context).textTheme.titleMedium),
+        if (subtitle != null)
+          Text(
+            subtitle,
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: Theme.of(context).hintColor),
+          ),
+      ],
+    ),
+  );
 
   Widget _gap() => const SizedBox(height: 12);
 
@@ -198,8 +229,9 @@ class _StoreProfileFormState extends State<StoreProfileForm> {
   Widget build(BuildContext context) {
     final logo = _removeLogo ? null : (_pickedLogo ?? widget.currentLogo);
     final upper = [
-      TextInputFormatter.withFunction((o, n) =>
-          n.copyWith(text: n.text.toUpperCase())),
+      TextInputFormatter.withFunction(
+        (o, n) => n.copyWith(text: n.text.toUpperCase()),
+      ),
     ];
 
     return Form(
@@ -215,8 +247,9 @@ class _StoreProfileFormState extends State<StoreProfileForm> {
                   onTap: _pickLogo,
                   child: CircleAvatar(
                     radius: 52,
-                    backgroundColor:
-                        Theme.of(context).colorScheme.surfaceContainerHighest,
+                    backgroundColor: Theme.of(
+                      context,
+                    ).colorScheme.surfaceContainerHighest,
                     backgroundImage: logo != null ? FileImage(logo) : null,
                     child: logo == null
                         ? const Icon(Icons.add_a_photo_outlined, size: 32)
@@ -250,7 +283,9 @@ class _StoreProfileFormState extends State<StoreProfileForm> {
             controller: _brand,
             textCapitalization: TextCapitalization.words,
             decoration: const InputDecoration(
-                labelText: 'Brand / shop name *', border: OutlineInputBorder()),
+              labelText: 'Brand / shop name *',
+              border: OutlineInputBorder(),
+            ),
             validator: (v) => Validators.required(v, 'Brand name'),
           ),
           _gap(),
@@ -258,7 +293,9 @@ class _StoreProfileFormState extends State<StoreProfileForm> {
             controller: _owner,
             textCapitalization: TextCapitalization.words,
             decoration: const InputDecoration(
-                labelText: 'Owner name', border: OutlineInputBorder()),
+              labelText: 'Owner name',
+              border: OutlineInputBorder(),
+            ),
           ),
 
           _section('Tax & licences'),
@@ -267,9 +304,10 @@ class _StoreProfileFormState extends State<StoreProfileForm> {
             textCapitalization: TextCapitalization.characters,
             inputFormatters: [...upper, LengthLimitingTextInputFormatter(15)],
             decoration: const InputDecoration(
-                labelText: 'GSTIN *',
-                hintText: '22AAAAA0000A1Z5',
-                border: OutlineInputBorder()),
+              labelText: 'GSTIN *',
+              hintText: '22AAAAA0000A1Z5',
+              border: OutlineInputBorder(),
+            ),
             validator: (v) => Validators.gstin(v),
             onChanged: _onGstinChanged,
           ),
@@ -279,15 +317,18 @@ class _StoreProfileFormState extends State<StoreProfileForm> {
             textCapitalization: TextCapitalization.characters,
             inputFormatters: [...upper, LengthLimitingTextInputFormatter(10)],
             decoration: const InputDecoration(
-                labelText: 'PAN', border: OutlineInputBorder()),
+              labelText: 'PAN',
+              border: OutlineInputBorder(),
+            ),
             validator: (v) => Validators.pan(v),
           ),
           _gap(),
           TextFormField(
             controller: _bis,
             decoration: const InputDecoration(
-                labelText: 'BIS hallmark registration no.',
-                border: OutlineInputBorder()),
+              labelText: 'BIS hallmark registration no.',
+              border: OutlineInputBorder(),
+            ),
           ),
 
           _section('Address & contact'),
@@ -297,7 +338,9 @@ class _StoreProfileFormState extends State<StoreProfileForm> {
             minLines: 2,
             maxLines: 3,
             decoration: const InputDecoration(
-                labelText: 'Shop address *', border: OutlineInputBorder()),
+              labelText: 'Shop address *',
+              border: OutlineInputBorder(),
+            ),
             validator: (v) => Validators.required(v, 'Address'),
           ),
           _gap(),
@@ -309,7 +352,9 @@ class _StoreProfileFormState extends State<StoreProfileForm> {
                   controller: _city,
                   textCapitalization: TextCapitalization.words,
                   decoration: const InputDecoration(
-                      labelText: 'City *', border: OutlineInputBorder()),
+                    labelText: 'City *',
+                    border: OutlineInputBorder(),
+                  ),
                   validator: (v) => Validators.required(v, 'City'),
                 ),
               ),
@@ -323,7 +368,9 @@ class _StoreProfileFormState extends State<StoreProfileForm> {
                     LengthLimitingTextInputFormatter(6),
                   ],
                   decoration: const InputDecoration(
-                      labelText: 'PIN code *', border: OutlineInputBorder()),
+                    labelText: 'PIN code *',
+                    border: OutlineInputBorder(),
+                  ),
                   validator: (v) => Validators.pincode(v),
                 ),
               ),
@@ -335,9 +382,10 @@ class _StoreProfileFormState extends State<StoreProfileForm> {
             initialValue: _state,
             isExpanded: true,
             decoration: const InputDecoration(
-                labelText: 'State *',
-                helperText: 'Auto-filled from GSTIN',
-                border: OutlineInputBorder()),
+              labelText: 'State *',
+              helperText: 'Auto-filled from GSTIN',
+              border: OutlineInputBorder(),
+            ),
             items: [
               for (final s in gstStateNames)
                 DropdownMenuItem(value: s, child: Text(s)),
@@ -354,9 +402,10 @@ class _StoreProfileFormState extends State<StoreProfileForm> {
               LengthLimitingTextInputFormatter(10),
             ],
             decoration: const InputDecoration(
-                labelText: 'Mobile number *',
-                prefixText: '+91 ',
-                border: OutlineInputBorder()),
+              labelText: 'Mobile number *',
+              prefixText: '+91 ',
+              border: OutlineInputBorder(),
+            ),
             validator: (v) => Validators.phone(v),
           ),
           _gap(),
@@ -364,7 +413,9 @@ class _StoreProfileFormState extends State<StoreProfileForm> {
             controller: _email,
             keyboardType: TextInputType.emailAddress,
             decoration: const InputDecoration(
-                labelText: 'Email', border: OutlineInputBorder()),
+              labelText: 'Email',
+              border: OutlineInputBorder(),
+            ),
             validator: Validators.email,
           ),
 
@@ -381,8 +432,9 @@ class _StoreProfileFormState extends State<StoreProfileForm> {
                     LengthLimitingTextInputFormatter(6),
                   ],
                   decoration: const InputDecoration(
-                      labelText: 'Invoice prefix *',
-                      border: OutlineInputBorder()),
+                    labelText: 'Invoice prefix *',
+                    border: OutlineInputBorder(),
+                  ),
                   validator: (v) => Validators.required(v, 'Prefix'),
                 ),
               ),
@@ -393,8 +445,9 @@ class _StoreProfileFormState extends State<StoreProfileForm> {
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   decoration: const InputDecoration(
-                      labelText: 'Next invoice no. *',
-                      border: OutlineInputBorder()),
+                    labelText: 'Next invoice no. *',
+                    border: OutlineInputBorder(),
+                  ),
                   validator: (v) {
                     final n = int.tryParse((v ?? '').trim());
                     return (n == null || n < 1) ? 'Must be 1 or more' : null;
@@ -408,9 +461,10 @@ class _StoreProfileFormState extends State<StoreProfileForm> {
             controller: _gstRate,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: const InputDecoration(
-                labelText: 'Default GST rate (%) *',
-                helperText: '3% on gold, silver & platinum jewellery',
-                border: OutlineInputBorder()),
+              labelText: 'Default GST rate (%) *',
+              helperText: '3% on gold, silver & platinum jewellery',
+              border: OutlineInputBorder(),
+            ),
             validator: (v) {
               final n = double.tryParse((v ?? '').trim());
               return (n == null || n < 0 || n > 28) ? 'Enter 0 – 28' : null;
@@ -422,14 +476,18 @@ class _StoreProfileFormState extends State<StoreProfileForm> {
             controller: _bankName,
             textCapitalization: TextCapitalization.words,
             decoration: const InputDecoration(
-                labelText: 'Bank name', border: OutlineInputBorder()),
+              labelText: 'Bank name',
+              border: OutlineInputBorder(),
+            ),
           ),
           _gap(),
           TextFormField(
             controller: _bankAcc,
             keyboardType: TextInputType.number,
             decoration: const InputDecoration(
-                labelText: 'Account number', border: OutlineInputBorder()),
+              labelText: 'Account number',
+              border: OutlineInputBorder(),
+            ),
           ),
           _gap(),
           TextFormField(
@@ -437,14 +495,18 @@ class _StoreProfileFormState extends State<StoreProfileForm> {
             textCapitalization: TextCapitalization.characters,
             inputFormatters: [...upper, LengthLimitingTextInputFormatter(11)],
             decoration: const InputDecoration(
-                labelText: 'IFSC', border: OutlineInputBorder()),
+              labelText: 'IFSC',
+              border: OutlineInputBorder(),
+            ),
             validator: Validators.ifsc,
           ),
           _gap(),
           TextFormField(
             controller: _upi,
             decoration: const InputDecoration(
-                labelText: 'UPI ID', border: OutlineInputBorder()),
+              labelText: 'UPI ID',
+              border: OutlineInputBorder(),
+            ),
           ),
 
           _section('Terms & conditions'),
@@ -464,7 +526,8 @@ class _StoreProfileFormState extends State<StoreProfileForm> {
                   ? const SizedBox(
                       width: 22,
                       height: 22,
-                      child: CircularProgressIndicator(strokeWidth: 2.5))
+                      child: CircularProgressIndicator(strokeWidth: 2.5),
+                    )
                   : Text(widget.submitLabel),
             ),
           ),

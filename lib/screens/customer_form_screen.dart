@@ -33,9 +33,10 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
     _email = TextEditingController(text: c?.email);
     _address = TextEditingController(text: c?.address);
     _gstin = TextEditingController(text: c?.gstin);
-    _state = (c?.state.isNotEmpty ?? false)
+    final savedState = (c?.state.isNotEmpty ?? false)
         ? c!.state
         : context.read<AppState>().profile?.state;
+    _state = gstStateNames.contains(savedState) ? savedState : null;
   }
 
   @override
@@ -82,11 +83,13 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
         content: const Text('Existing invoices are not affected.'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel')),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Delete')),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete'),
+          ),
         ],
       ),
     );
@@ -104,7 +107,9 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
         actions: [
           if (widget.customer != null)
             IconButton(
-                onPressed: _delete, icon: const Icon(Icons.delete_outline)),
+              onPressed: _delete,
+              icon: const Icon(Icons.delete_outline),
+            ),
         ],
       ),
       body: Form(
@@ -116,7 +121,9 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
               controller: _name,
               textCapitalization: TextCapitalization.words,
               decoration: const InputDecoration(
-                  labelText: 'Name *', border: OutlineInputBorder()),
+                labelText: 'Name *',
+                border: OutlineInputBorder(),
+              ),
               validator: (v) => Validators.required(v, 'Name'),
             ),
             const SizedBox(height: 12),
@@ -128,9 +135,10 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                 LengthLimitingTextInputFormatter(10),
               ],
               decoration: const InputDecoration(
-                  labelText: 'Mobile number (WhatsApp)',
-                  prefixText: '+91 ',
-                  border: OutlineInputBorder()),
+                labelText: 'Mobile number (WhatsApp)',
+                prefixText: '+91 ',
+                border: OutlineInputBorder(),
+              ),
               validator: (v) => Validators.phone(v, requiredField: false),
             ),
             const SizedBox(height: 12),
@@ -138,9 +146,10 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
               controller: _email,
               keyboardType: TextInputType.emailAddress,
               decoration: const InputDecoration(
-                  labelText: 'Email',
-                  helperText: 'Used when you send an invoice by email',
-                  border: OutlineInputBorder()),
+                labelText: 'Email',
+                helperText: 'Used when you send an invoice by email',
+                border: OutlineInputBorder(),
+              ),
               validator: Validators.email,
             ),
             const SizedBox(height: 12),
@@ -150,16 +159,19 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
               maxLines: 3,
               textCapitalization: TextCapitalization.words,
               decoration: const InputDecoration(
-                  labelText: 'Address', border: OutlineInputBorder()),
+                labelText: 'Address',
+                border: OutlineInputBorder(),
+              ),
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               initialValue: _state,
               isExpanded: true,
               decoration: const InputDecoration(
-                  labelText: 'State (place of supply)',
-                  helperText: 'Different from your state = IGST is charged',
-                  border: OutlineInputBorder()),
+                labelText: 'State (place of supply)',
+                helperText: 'Different from your state = IGST is charged',
+                border: OutlineInputBorder(),
+              ),
               items: [
                 for (final s in gstStateNames)
                   DropdownMenuItem(value: s, child: Text(s)),
@@ -172,12 +184,14 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
               textCapitalization: TextCapitalization.characters,
               inputFormatters: [
                 TextInputFormatter.withFunction(
-                    (o, n) => n.copyWith(text: n.text.toUpperCase())),
+                  (o, n) => n.copyWith(text: n.text.toUpperCase()),
+                ),
                 LengthLimitingTextInputFormatter(15),
               ],
               decoration: const InputDecoration(
-                  labelText: 'GSTIN (business customers)',
-                  border: OutlineInputBorder()),
+                labelText: 'GSTIN (business customers)',
+                border: OutlineInputBorder(),
+              ),
               validator: (v) => Validators.gstin(v, requiredField: false),
               onChanged: (v) {
                 if (v.length == 15 && Validators.isValidGstin(v)) {
